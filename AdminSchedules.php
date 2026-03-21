@@ -1,7 +1,13 @@
 <?php
 // Admin-only comprehensive schedule management
-require_once __DIR__ . '/config/db_connect.php';
+require_once __DIR__ . '/config/db_connect_infinityfree.php';
 
+// Session configuration for InfinityFree
+ini_set('session.save_path', '/tmp');
+ini_set('session.gc_probability', 1);
+ini_set('session.gc_divisor', 100);
+ini_set('session.gc_maxlifetime', 1440);
+ini_set('session.save_path', '/tmp');
 session_start();
 if (!isset($_SESSION['admin_id'])) {
     header('Location: admin_login.php');

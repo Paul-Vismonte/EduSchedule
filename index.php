@@ -1,6 +1,18 @@
 <?php
-require_once 'includes/auth_redirect.php';
-require_once 'config/db_connect.php';
+// Session configuration for InfinityFree
+ini_set('session.save_path', '/tmp');
+ini_set('session.gc_probability', 1);
+ini_set('session.gc_divisor', 100);
+ini_set('session.gc_maxlifetime', 1440);
+session_start();
+
+// Check if user is logged in
+if (!isset($_SESSION['teacher_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
+require_once 'config/db_connect_infinityfree.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">

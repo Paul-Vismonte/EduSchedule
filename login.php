@@ -3,6 +3,11 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+// Session configuration for InfinityFree
+ini_set('session.save_path', '/tmp');
+ini_set('session.gc_probability', 1);
+ini_set('session.gc_divisor', 100);
+ini_set('session.gc_maxlifetime', 1440);
 session_start();
 
 // Redirect if already logged in
@@ -15,7 +20,7 @@ if (isset($_SESSION['teacher_id'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_once 'config/db_connect.php';
+    require_once 'config/db_connect_infinityfree.php';
     
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';

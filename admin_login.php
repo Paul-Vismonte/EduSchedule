@@ -3,6 +3,7 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+ini_set('session.save_path', '/tmp');
 session_start();
 
 // Redirect if already logged in as admin
@@ -15,7 +16,7 @@ if (isset($_SESSION['admin_id'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_once 'config/db_connect.php';
+    require_once 'config/db_connect_infinityfree.php';
     
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';

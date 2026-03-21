@@ -3,6 +3,12 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+// Session configuration for InfinityFree
+ini_set('session.save_path', '/tmp');
+ini_set('session.gc_probability', 1);
+ini_set('session.gc_divisor', 100);
+ini_set('session.gc_maxlifetime', 1440);
+ini_set('session.save_path', '/tmp');
 session_start();
 
 // Unset all session variables

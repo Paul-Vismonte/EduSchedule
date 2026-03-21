@@ -3,6 +3,7 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+ini_set('session.save_path', '/tmp');
 session_start();
 
 // Check if admin is logged in
@@ -11,7 +12,7 @@ if (!isset($_SESSION['admin_id'])) {
     exit();
 }
 
-require_once 'config/db_connect.php';
+require_once 'config/db_connect_infinityfree.php';
 
 // Handle teacher approval/rejection/deny
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_POST['teacher_id'])) {

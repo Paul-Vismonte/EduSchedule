@@ -1,10 +1,17 @@
 <?php
-require_once __DIR__ . '/includes/auth_redirect.php';
-require_once __DIR__ . '/config/db_connect.php';
+// Session configuration for InfinityFree
+ini_set('session.save_path', '/tmp');
+ini_set('session.gc_probability', 1);
+ini_set('session.gc_divisor', 100);
+ini_set('session.gc_maxlifetime', 1440);
+session_start();
+
 if (!isset($_SESSION['teacher_id'])) {
     header('Location: login.php');
     exit();
 }
+
+require_once 'config/db_connect_infinityfree.php';
 
 $teacherId = (int)$_SESSION['teacher_id'];
 $teacherEmail = '';
@@ -30,7 +37,7 @@ try {
         throw new Exception('Database connection not available.');
     }
 
-    $query = 'SELECT s.id, s.date, s.start_time, s.end_time, s.title, s.location, s.notes,
+    $query = 'SELECT s.id, s.date, s.start_time, s.end_time, s.title, s.notes,
                 subj.name AS subject_name, subj.code AS subject_code,
                 room.name AS classroom_name, room.capacity AS classroom_capacity,
                 DAYOFWEEK(s.date) as day_of_week
@@ -448,7 +455,7 @@ try {
                                 
                                 if ($has_schedules) {
                                     foreach ($schedules_by_day[$day][$time_slot] as $schedule) {
-                                        echo '<div class="schedule-card" data-schedule-id="' . (int)$schedule['id'] . '" onclick="showScheduleDetails(' . (int)$schedule['id'] . ', \'' . htmlspecialchars(addslashes($schedule['title'] ?: $schedule['subject_name'])) . '\', \'' . htmlspecialchars(addslashes($schedule['start_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['end_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['notes'])) . '\', \'' . htmlspecialchars(addslashes($schedule['location'] ?: $schedule['classroom_name'])) . '\', \'' . htmlspecialchars(addslashes($_SESSION['teacher_name'])) . '\', \'' . htmlspecialchars(addslashes($teacherEmail)) . '\')">';
+                                        echo '<div class="schedule-card" data-schedule-id="' . (int)$schedule['id'] . '" onclick="showScheduleDetails(' . (int)$schedule['id'] . ', \'' . htmlspecialchars(addslashes($schedule['title'] ?: $schedule['subject_name'])) . '\', \'' . htmlspecialchars(addslashes($schedule['start_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['end_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['notes'])) . '\', \'' . htmlspecialchars(addslashes($schedule['classroom_name'])) . '\', \'' . htmlspecialchars(addslashes($_SESSION['teacher_name'])) . '\', \'' . htmlspecialchars(addslashes($teacherEmail)) . '\')">';
                                         echo '<div class="schedule-title">' . htmlspecialchars($schedule['title'] ?: $schedule['subject_name']) . '</div>';
                                         echo '<div class="schedule-time-info">🕐 ' . htmlspecialchars(substr($schedule['start_time'],0,5)) . ' - ' . htmlspecialchars(substr($schedule['end_time'],0,5)) . '</div>';
                                         
@@ -456,7 +463,7 @@ try {
                                             echo '<div class="schedule-details">📚 ' . htmlspecialchars($schedule['notes']) . '</div>';
                                         }
                                         
-                                        $room = $schedule['classroom_name'] ?: $schedule['location'];
+                                        $room = $schedule['classroom_name'];
                                         if (!empty($room)) {
                                             echo '<div class="schedule-details">📍 ' . htmlspecialchars($room) . '</div>';
                                         }
@@ -488,7 +495,7 @@ try {
                             
                             if ($has_schedules) {
                                 foreach ($day_schedules as $schedule) {
-                                    echo '<div class="schedule-card" data-schedule-id="' . (int)$schedule['id'] . '" onclick="showScheduleDetails(' . (int)$schedule['id'] . ', \'' . htmlspecialchars(addslashes($schedule['title'] ?: $schedule['subject_name'])) . '\', \'' . htmlspecialchars(addslashes($schedule['start_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['end_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['notes'])) . '\', \'' . htmlspecialchars(addslashes($schedule['location'] ?: $schedule['classroom_name'])) . '\', \'' . htmlspecialchars(addslashes($_SESSION['teacher_name'])) . '\', \'' . htmlspecialchars(addslashes($_SESSION['teacher_email'] ?? '')) . '\')">';
+                                    echo '<div class="schedule-card" data-schedule-id="' . (int)$schedule['id'] . '" onclick="showScheduleDetails(' . (int)$schedule['id'] . ', \'' . htmlspecialchars(addslashes($schedule['title'] ?: $schedule['subject_name'])) . '\', \'' . htmlspecialchars(addslashes($schedule['start_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['end_time'])) . '\', \'' . htmlspecialchars(addslashes($schedule['notes'])) . '\', \'' . htmlspecialchars(addslashes($schedule['classroom_name'])) . '\', \'' . htmlspecialchars(addslashes($_SESSION['teacher_name'])) . '\', \'' . htmlspecialchars(addslashes($_SESSION['teacher_email'] ?? '')) . '\')">';
                                     echo '<div class="schedule-title">' . htmlspecialchars($schedule['title'] ?: $schedule['subject_name']) . '</div>';
                                     echo '<div class="schedule-time-info">🕐 ' . htmlspecialchars(substr($schedule['start_time'],0,5)) . ' - ' . htmlspecialchars(substr($schedule['end_time'],0,5)) . '</div>';
                                     
@@ -496,7 +503,7 @@ try {
                                         echo '<div class="schedule-details">📚 ' . htmlspecialchars($schedule['notes']) . '</div>';
                                     }
                                     
-                                    $room = $schedule['classroom_name'] ?: $schedule['location'];
+                                    $room = $schedule['classroom_name'];
                                     if (!empty($room)) {
                                         echo '<div class="schedule-details">📍 ' . htmlspecialchars($room) . '</div>';
                                     }
@@ -567,11 +574,11 @@ try {
 
     <script>
         // Schedule details functionality
-        function showScheduleDetails(scheduleId, title, startTime, endTime, course, location, teacher, email) {
+        function showScheduleDetails(scheduleId, title, startTime, endTime, course, classroom, teacher, email) {
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-time').textContent = formatTime(startTime) + ' - ' + formatTime(endTime);
             document.getElementById('modal-course').textContent = course || 'Not specified';
-            document.getElementById('modal-location').textContent = location || 'Not specified';
+            document.getElementById('modal-location').textContent = classroom || 'Not specified';
             document.getElementById('modal-teacher').textContent = teacher;
             document.getElementById('modal-email').textContent = email || 'Not specified';
             

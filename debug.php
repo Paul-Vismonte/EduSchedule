@@ -7,7 +7,7 @@ ini_set('error_log', __DIR__ . '/php_errors.log');
 
 // Test database connection
 try {
-    require_once 'config/db_connect.php';
+    require_once 'config/db_connect_infinityfree.php';
     echo "Database connection successful!<br>";
     
     // Test if admins table exists
